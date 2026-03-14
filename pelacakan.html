@@ -1,0 +1,196 @@
+```html
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Pelacakan Alumni</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="sidebar">
+
+<h3>Alumni Tracker</h3>
+
+<a href="index.html">Dashboard</a>
+<a href="alumni.html">Data Alumni</a>
+
+</div>
+
+<div class="content">
+
+<h2>Pelacakan Alumni</h2>
+
+<button onclick="mulaiPelacakan()" class="btn btn-primary">
+Mulai Pelacakan
+</button>
+
+<div id="hasilPelacakan" class="mt-4"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* mengambil id alumni */
+
+const params = new URLSearchParams(window.location.search)
+const id = params.get("id")
+
+/* data alumni */
+
+const alumni = {
+
+1:{nama:"Budi Santoso",prodi:"Informatika",tahun:2022},
+2:{nama:"Siti Rahma",prodi:"Sistem Informasi",tahun:2021},
+3:{nama:"Andi Pratama",prodi:"Informatika",tahun:2020},
+4:{nama:"Dewi Lestari",prodi:"Sistem Informasi",tahun:2023},
+5:{nama:"Rizky Maulana",prodi:"Teknik Komputer",tahun:2019}
+
+}
+
+function mulaiPelacakan(){
+
+let data = alumni[id]
+
+if(!data){
+document.getElementById("hasilPelacakan").innerHTML="Data alumni tidak ditemukan"
+return
+}
+
+/* simulasi kandidat dari berbagai sumber */
+
+let kandidat = [
+
+{sumber:"LinkedIn",nama:"Budi Santoso",pekerjaan:"Software Engineer"},
+{sumber:"Google Scholar",nama:"Budi Santoso",pekerjaan:"Research Assistant"},
+{sumber:"ResearchGate",nama:"Budi Santoso",pekerjaan:"AI Researcher"},
+{sumber:"ORCID",nama:"Budi Santoso",pekerjaan:"Machine Learning Researcher"}
+
+]
+
+let rows=""
+
+let cocok=0
+
+kandidat.forEach(k=>{
+
+/* ekstraksi + disambiguasi sederhana */
+
+if(k.nama.toLowerCase() == data.nama.toLowerCase()){
+cocok++
+}
+
+rows+=`
+<tr>
+<td>${k.sumber}</td>
+<td>${k.nama}</td>
+<td>${k.pekerjaan}</td>
+</tr>
+`
+
+})
+
+/* verifikasi otomatis */
+
+let skor = (cocok / kandidat.length) * 100
+
+let rekomendasi=""
+
+if(skor >= 75){
+rekomendasi = `
+<div class="alert alert-success">
+Verifikasi Otomatis: Kandidat sangat cocok (${skor}%)<br>
+Sistem merekomendasikan <b>Terlacak</b>
+</div>
+`
+}else{
+rekomendasi = `
+<div class="alert alert-warning">
+Verifikasi Otomatis: Kandidat belum cukup kuat (${skor}%)<br>
+Perlu verifikasi manual oleh admin
+</div>
+`
+}
+
+document.getElementById("hasilPelacakan").innerHTML = `
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h4>Profil Alumni</h4>
+
+<p><b>Nama:</b> ${data.nama}</p>
+<p><b>Program Studi:</b> ${data.prodi}</p>
+<p><b>Tahun Lulus:</b> ${data.tahun}</p>
+
+<hr>
+
+<h4>Hasil Pencarian Kandidat</h4>
+
+<table class="table table-bordered">
+
+<tr>
+<th>Sumber</th>
+<th>Nama</th>
+<th>Pekerjaan</th>
+</tr>
+
+${rows}
+
+</table>
+
+${rekomendasi}
+
+<hr>
+
+<h5>Verifikasi Manual</h5>
+
+<p>Admin tetap dapat menentukan hasil akhir.</p>
+
+<button onclick="verifikasi(true)" class="btn btn-success">
+Terlacak
+</button>
+
+<button onclick="verifikasi(false)" class="btn btn-danger">
+Bukan Alumni
+</button>
+
+</div>
+
+</div>
+
+`
+
+}
+
+/* verifikasi manual */
+
+function verifikasi(status){
+
+if(status){
+localStorage.setItem("status"+id,"Terlacak")
+}else{
+localStorage.setItem("status"+id,"Bukan Alumni")
+}
+
+window.location.href="alumni.html"
+
+}
+
+</script>
+
+</body>
+
+</html>
+```
